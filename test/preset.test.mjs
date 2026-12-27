@@ -43,9 +43,9 @@ test('preset：bundle 声明可选 agent-preset，并保留伴读门槛与压缩
   // 预设只注册给 dsh 供用户选择；论文入口不得替用户默认套用。
   assert.doesNotMatch(host, /agentPreset/)
 
-  // dsh 0.4.0-rc.1 已按 0.4 API 适配；显式写出每个 prerelease 区间，
-  // 不能只把上限改成 <0.5.0-0（标准 semver 默认仍不接受 0.4.0-rc.1）。
-  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-tools'], '>=0.2.0-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0')
+  // 兼容范围只设最低版本、不设上限：dsh 升级后不会被插件管理器按版本区间直接拒绝
+  // （0.4.0-rc.1 已做真实桌面端安装 + 浏览器冒烟；dev 依赖仍钉在最新验证过的 0.4 版本）。
+  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-tools'], '>=0.2.0-rc.2')
   assert.equal(pkg.engines.dsh, pkg.peerDependencies['@deepseek-ai/dsh-tools'])
   assert.equal(pkg.devDependencies['@deepseek-ai/dsh-tools'], '0.4.0-rc.1')
   assert.ok(pkg.files.includes('cordis.patch.yml'))
