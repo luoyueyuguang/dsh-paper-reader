@@ -43,11 +43,11 @@ test('preset：bundle 声明可选 agent-preset，并保留伴读门槛与压缩
   // 预设只注册给 dsh 供用户选择；论文入口不得替用户默认套用。
   assert.doesNotMatch(host, /agentPreset/)
 
-  // dsh 0.3.0-rc.1 已做真实安装 + 浏览器冒烟；显式写出 prerelease 区间，
-  // 不能只把上限改成 <0.4.0-0（标准 semver 默认仍不接受 0.3.0-rc.1）。
-  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-tools'], '>=0.2.0-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0')
+  // dsh 0.4.0-rc.1 已按 0.4 API 适配；显式写出每个 prerelease 区间，
+  // 不能只把上限改成 <0.5.0-0（标准 semver 默认仍不接受 0.4.0-rc.1）。
+  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-tools'], '>=0.2.0-rc.2 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0')
   assert.equal(pkg.engines.dsh, pkg.peerDependencies['@deepseek-ai/dsh-tools'])
-  assert.equal(pkg.devDependencies['@deepseek-ai/dsh-tools'], '0.2.0-rc.2')
+  assert.equal(pkg.devDependencies['@deepseek-ai/dsh-tools'], '0.4.0-rc.1')
   assert.ok(pkg.files.includes('cordis.patch.yml'))
   assert.ok(!pkg.files.includes('presets'))
   assert.ok(!existsSync(join(REPO, 'presets')), 'legacy presets 目录应已移除')
@@ -95,7 +95,7 @@ async function boot({ data, create, workspaceCreate, list = async () => ({ items
   }
 }
 
-test('DSH 0.3：续问只扫描一次，不用 create 重开非空会话，不向归档会话投递', async (t) => {
+test('DSH 0.3/0.4：续问只扫描一次，不用 create 重开非空会话，不向归档会话投递', async (t) => {
   const prefix = `dpr-${Buffer.from('T/P').toString('base64url')}`
   const items = [1, 4].map(n => ({ sessionId: `${prefix}-${n}`, blank: false, running: false, updatedAt: n }))
   const created = [], sent = []
@@ -122,7 +122,7 @@ test('DSH 0.3：续问只扫描一次，不用 create 重开非空会话，不�
   assert.equal(scans, 3)
 })
 
-test('DSH 0.3：宿主实际创建的会话 ID 不一致时不得向其他对话发送引文', async (t) => {
+test('DSH 0.3/0.4：宿主实际创建的会话 ID 不一致时不得向其他对话发送引文', async (t) => {
   const sent = []
   const { srv, ask } = await boot({ data: library(), create: async () => ({ sessionId: 'other' }), prompt: r => sent.push(r) })
   t.after(() => srv.close())
